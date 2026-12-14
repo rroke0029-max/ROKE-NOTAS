@@ -3,14 +3,18 @@ name: Crear APK ROKE-NOTAS
 on:
   workflow_dispatch:
   push:
-    branches: [ main, principal ]
+    branches:
+      - principal
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Descargar el proyecto
+      - name: Descargar proyecto
         uses: actions/checkout@v4
 
       - name: Configurar Java
@@ -24,11 +28,11 @@ jobs:
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
 
       - name: Generar APK
-        run: gradle assembleDebug
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
