@@ -24,19 +24,42 @@ jobs:
           java-version: '17'
 
       - name: Configurar Android
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Preparar proyecto Android
+        run: |
+          if [ ! -f "./gradlew" ]; then
+            if [ -f "ROKE-NOTAS-ANDROID.zip" ]; then
+              mkdir -p android-source
+              unzip -oq ROKE-NOTAS-ANDROID.zip -d android-source
+            fi
+          fi
+
+          GRADLEW=$(find . -type f -name gradlew \
+            -not -path './.git/*' -print -quit)
+
+          if [ -z "$GRADLEW" ]; then
+            echo "ERROR: No se encontró gradlew"
+            exit 1
+          fi
+
+          echo "Proyecto encontrado: $GRADLEW"
+
       - name: Generar APK
         run: |
+          GRADLEW=$(find . -type f -name gradlew \
+            -not -path './.git/*' -print -quit)
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          cd "$PROJECT_DIR"
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon assembleDebug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
           name: ROKE-NOTAS-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: '**/build/outputs/apk/debug/*.apk'
           if-no-files-found: error
