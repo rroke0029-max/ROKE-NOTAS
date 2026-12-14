@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>ROKE NOTAS</title>
+<style>
+:root{--bg:#101010;--panel:#191919;--panel2:#222;--gold:#d7ad45;--gold2:#f0cf78;--text:#f7f2e7;--muted:#aaa18e;--line:#383126}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#101010ed;border-bottom:1px solid var(--line);padding:17px 16px 13px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border:1px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:23px}
+h1{font-size:20px;letter-spacing:2px;margin:0;color:var(--gold2)}.tag{font-size:11px;color:var(--muted);letter-spacing:.5px}
+.search{margin-top:14px;display:flex;gap:8px}.search input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 13px;color:var(--text);font-size:15px;outline:none}
+main{padding:15px 14px 100px}.topline{display:flex;justify-content:space-between;align-items:center;margin:3px 2px 13px}.topline strong{font-size:14px;color:var(--gold2)}.count{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.note{min-height:145px;border:1px solid var(--line);border-radius:14px;padding:13px;background:linear-gradient(145deg,#222,#171717);display:flex;flex-direction:column;gap:8px;overflow:hidden;cursor:pointer}.note.gold{border-color:#80652c;background:linear-gradient(145deg,#302817,#1c1913)}.note h3{margin:0;font-size:15px;line-height:1.3;color:var(--gold2);overflow-wrap:anywhere}.note p{margin:0;color:#ded8ca;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow-wrap:anywhere}.note small{margin-top:auto;color:var(--muted);font-size:10px}
+.empty{padding:48px 20px;text-align:center;color:var(--muted);grid-column:1/-1}.empty b{display:block;color:var(--gold2);margin-bottom:7px}
+.fab{position:fixed;right:20px;bottom:22px;width:59px;height:59px;border:0;border-radius:50%;background:var(--gold);color:#17130a;font-size:32px;box-shadow:0 6px 22px #0009;cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;background:#171717f5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:3}
+nav button{background:none;border:0;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}nav span{font-size:20px}nav button.active{color:var(--gold2)}
+.overlay{display:none;position:fixed;inset:0;background:#000b;z-index:5;align-items:flex-end}.overlay.show{display:flex}.editor{width:100%;background:#171717;border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.editorhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.editorhead b{color:var(--gold2);letter-spacing:1px}.close{background:none;border:0;color:var(--muted);font-size:25px}
+.field{width:100%;background:#222;border:1px solid var(--line);border-radius:11px;padding:13px;color:var(--text);font:inherit;margin-bottom:10px;outline:none}.field:focus{border-color:var(--gold)}textarea.field{min-height:180px;resize:vertical}
+.actions{display:flex;gap:9px}.btn{border:1px solid var(--gold);border-radius:11px;padding:12px 15px;background:var(--gold);color:#17130a;font-weight:700;flex:1}.btn.secondary{background:transparent;color:var(--gold2)}.btn.danger{border-color:#874747;color:#f2a4a4;background:transparent;flex:0 0 auto}
+.colors{display:flex;gap:10px;margin:2px 0 14px}.swatch{width:27px;height:27px;border-radius:50%;border:2px solid #777;cursor:pointer}.swatch.selected{outline:2px solid var(--gold);outline-offset:3px}
+@media(min-width:650px){main{max-width:900px;margin:auto}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.overlay{align-items:center;justify-content:center}.editor{max-width:520px;border-radius:20px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">✎</div><div><h1>ROKE NOTAS</h1><div class="tag">TUS IDEAS, SIEMPRE CONTIGO</div></div></div>
+ <div class="search"><input id="search" placeholder="Buscar en tus notas…" autocomplete="off"></div>
+</header>
+<main>
+ <div class="topline"><strong id="sectionTitle">MIS NOTAS</strong><span class="count" id="count">0 notas</span></div>
+ <section class="grid" id="notes"></section>
+</main>
+<button class="fab" id="add" aria-label="Crear nota">+</button>
+<nav>
+ <button class="active" id="allTab"><span>▤</span>Notas</button>
+ <button id="pinnedTab"><span>★</span>Favoritas</button>
+ <button id="dateTab"><span>▦</span>Por fecha</button>
+</nav>
+<div class="overlay" id="overlay">
+ <div class="editor">
+  <div class="editorhead"><b id="editorTitle">NUEVA NOTA</b><button class="close" id="close">×</button></div>
+  <input class="field" id="title" placeholder="Título de la nota">
+  <textarea class="field" id="body" placeholder="Escribe aquí tus ideas…"></textarea>
+  <div style="font-size:12px;color:var(--muted);margin:0 0 10px">Color de la nota</div>
+  <div class="colors">
+   <button class="swatch selected" data-color="dark" style="background:#242424" aria-label="Negro"></button>
+   <button class="swatch" data-color="gold" style="background:#8b6a2d" aria-label="Dorado"></button>
+   <button class="swatch" data-color="green" style="background:#315344" aria-label="Verde"></button>
+   <button class="swatch" data-color="blue" style="background:#344d67" aria-label="Azul"></button>
+  </div>
+  <div class="actions"><button class="btn" id="save">Guardar nota</button><button class="btn secondary" id="favorite">☆ Favorita</button><button class="btn danger" id="delete" style="display:none">Eliminar</button></div>
+ </div>
+</div>
+<script>
+const KEY='roke_notas_v1';let notes=JSON.parse(localStorage.getItem(KEY)||'[]'),editing=null,color='dark',mode='all';
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(notes));render()}
+function dateText(t){return new Date(t).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function render(){
+ let q=$('search').value.trim().toLowerCase();
+ let list=notes.filter(n=>(mode!=='pinned'||n.favorite)&&(!q||(n.title+' '+n.body).toLowerCase().includes(q)));
+ if(mode==='date')list.sort((a,b)=>b.updated-a);else list.sort((a,b)=>b.updated-a);
+ $('sectionTitle').textContent=mode==='pinned'?'FAVORITAS':mode==='date'?'POR FECHA':'MIS NOTAS';
+ $('count').textContent=list.length+(list.length===1?' nota':' notas');
+ $('notes').innerHTML=list.length?list.map(n=>`<article class="note ${n.color==='gold'?'gold':''}" data-id="${n.id}"><h3>${escapeHtml(n.title||'Sin título')}</h3><p>${escapeHtml(n.body||'')}</p><small>${n.favorite?'★ · ':''}${dateText(n.updated)}</small></article>`).join(''):'<div class="empty"><b>✦ Todavía no hay notas</b>Toca el botón + para escribir tu primera nota.</div>';
+ document.querySelectorAll('.note').forEach(el=>el.onclick=()=>openEditor(el.dataset.id));
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openEditor(id=null){
+ editing=id;let n=notes.find(x=>x.id===id);$('editorTitle').textContent=n?'EDITAR NOTA':'NUEVA NOTA';$('title').value=n?.title||'';$('body').value=n?.body||'';color=n?.color||'dark';$('favorite').textContent=n?.favorite?'★ Favorita':'☆ Favorita';$('delete').style.display=n?'block':'none';
+ document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===color));$('overlay').classList.add('show');$('title').focus();
+}
+function closeEditor(){$('overlay').classList.remove('show')}
+$('add').onclick=()=>openEditor();$('close').onclick=closeEditor;
+$('overlay').onclick=e=>{if(e.target===$('overlay'))closeEditor()};
+$('save').onclick=()=>{let title=$('title').value.trim(),body=$('body').value.trim();if(!title&&!body){$('title').focus();return}let now=Date.now();if(editing){let n=notes.find(x=>x.id===editing);Object.assign(n,{title,body,color,updated:now})}else notes.push({id:String(now)+Math.random(),title,body,color,updated:now,favorite:false});persist();closeEditor()};
+$('favorite').onclick=()=>{if(!editing)return;let n=notes.find(x=>x.id===editing);n.favorite=!n.favorite;$('favorite').textContent=n.favorite?'★ Favorita':'☆ Favorita';persist()};
+$('delete').onclick=()=>{if(editing&&confirm('¿Eliminar esta nota?')){notes=notes.filter(n=>n.id!==editing);persist();closeEditor()}};
+document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{color=b.dataset.color;document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('selected',x===b))});
+$('search').oninput=render;
+[['allTab','all'],['pinnedTab','pinned'],['dateTab','date']].forEach(([id,m])=>$(id).onclick=()=>{mode=m;document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));$(id).classList.add('active');render()});
+render();
+</script>
+</body></html>
