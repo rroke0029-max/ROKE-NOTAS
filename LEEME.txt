@@ -1,0 +1,25 @@
+ROKE NOTAS - Proyecto Android (versión 1.0)
+
+Este proyecto envuelve la aplicación de notas en una app Android nativa mediante WebView.
+Las notas se guardan localmente en el almacenamiento del navegador de la app (localStorage).
+La app funciona sin conexión después de instalarse.
+
+CÓMO GENERAR EL APK
+1. En una computadora, instala Android Studio.
+2. Descomprime ROKE_NOTAS_Android.zip.
+3. En Android Studio elige Open y selecciona la carpeta ROKE_NOTAS_Android.
+4. Espera a que Gradle termine la sincronización. Si solicita instalar Android SDK 35 o componentes, acepta.
+5. Abre Build > Build Bundle(s) / APK(s) > Build APK(s).
+6. Android Studio generará el APK en:
+   app/build/outputs/apk/debug/app-debug.apk
+7. Pasa ese APK a tu teléfono Android y ábrelo para instalar. Puede ser necesario permitir
+   la instalación desde esa fuente en los ajustes de Android.
+
+REQUISITOS
+- Android Studio actualizado.
+- JDK 17 (Android Studio normalmente lo incluye).
+- Android SDK Platform 35 y herramientas de compilación correspondientes.
+
+IMPORTANTE
+Este entorno no tiene Android SDK ni Gradle instalados, por eso aquí no fue posible compilar
+un APK instalable. Se entrega el proyecto Android preparado para abrir y compilar en Android Studio.
